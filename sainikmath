@@ -1,0 +1,1034 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sainik Math Enhancer</title>
+<link rel="manifest" href="./manifest.json">
+<meta name="theme-color" content="#10243d">
+<meta name="description" content="Sainik Math Enhancer - Learn, practice and race with mathematics.">
+
+<!-- QR CODE LIBRARY -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Georgia,serif;background:#f4f0e6;color:#18283e;min-height:100vh}
+header{background:#10243d;color:white;padding:20px 6%;display:flex;align-items:center;gap:18px;border-bottom:5px solid #c49a45;flex-wrap:wrap}
+.logo{width:75px;height:85px;object-fit:contain;background:white;border-radius:8px;padding:3px}
+header h1{font-size:25px}
+header p{color:#e3c783;margin-top:6px}
+.install-btn{margin-left:auto;background:#c49a45;color:#10243d}
+main{max-width:1100px;margin:30px auto;padding:20px}
+.hero,.quiz{background:white;border:1px solid #d8c9a6;border-radius:15px;padding:28px;text-align:center;box-shadow:0 5px 20px #00000010}
+.hero h2{font-size:29px;color:#10243d}
+.hero p{margin:12px 0;color:#667085}
+select,button{padding:12px 16px;border-radius:8px;border:1px solid #c7b58e;font-size:16px}
+button{background:#bd9140;color:white;border:0;cursor:pointer;font-weight:bold}
+button:hover{background:#98702c}
+button:disabled{cursor:not-allowed;opacity:.8}
+.modes{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:15px;margin-top:25px}
+.mode{background:white;padding:22px;border-radius:12px;border:1px solid #e0d4b9;text-align:center;box-shadow:0 4px 12px #00000008}
+.mode h3{margin-bottom:10px}
+.mode p{font-size:14px;color:#667085;margin-bottom:15px}
+.quiz{display:none;margin-top:25px;text-align:left}
+.quiz-top{display:flex;justify-content:space-between;gap:10px}
+.progress{height:8px;background:#eee;margin:18px 0;border-radius:10px}
+.progress div{height:100%;background:#bd9140;width:0%;border-radius:10px}
+.question{font-size:23px;line-height:1.5;margin:25px 0}
+.options{display:grid;gap:12px}
+.option{padding:15px;text-align:left;background:#f7f4ec;color:#18283e;border:1px solid #ddd0b3}
+.option.correct{background:#d8f2df}
+.option.wrong{background:#f8dada}
+.option:disabled{opacity:1}
+.feedback{margin-top:18px;padding:15px;border-radius:8px;display:none}
+.feedback.show{display:block;background:#f4f0e6}
+.next{margin-top:20px;display:none}
+.result{display:none;text-align:center;padding:30px}
+.result h2{font-size:32px}
+.result p{margin:15px}
+footer{text-align:center;padding:25px;color:#777}
+
+/* QR CODE SECTION */
+.qr-section{
+margin-top:25px;
+background:white;
+border:1px solid #d8c9a6;
+border-radius:15px;
+padding:25px;
+text-align:center;
+box-shadow:0 5px 20px #00000010;
+}
+.qr-section h2{color:#10243d;margin-bottom:10px}
+.qr-section p{color:#667085;margin:10px 0;line-height:1.5}
+.qr-card{
+display:inline-flex;
+flex-direction:column;
+align-items:center;
+gap:12px;
+background:#fffdf8;
+border:1px solid #e0d4b9;
+border-radius:12px;
+padding:20px;
+margin-top:12px;
+max-width:100%;
+}
+#qrcode{
+background:white;
+padding:10px;
+border-radius:8px;
+min-width:220px;
+min-height:220px;
+display:flex;
+align-items:center;
+justify-content:center;
+}
+#qrcode img,#qrcode canvas{
+max-width:100%;
+height:auto;
+}
+.qr-url{
+font-size:13px;
+color:#24558b;
+overflow-wrap:anywhere;
+max-width:320px;
+}
+.qr-buttons{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:10px;
+}
+.qr-note{
+font-size:13px;
+background:#f4f0e6;
+padding:12px;
+border-radius:8px;
+margin-top:15px;
+}
+.qr-error{color:#b52c2c;font-size:14px}
+
+/* LESSONS */
+#lessons{display:none;margin-top:25px}
+.lesson-panel{background:white;border:1px solid #d8c9a6;border-radius:15px;padding:25px;box-shadow:0 5px 20px #00000010}
+.lesson-panel h2{color:#10243d;margin-bottom:12px}
+.lesson-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-top:20px}
+.lesson-card{padding:18px;border:1px solid #e0d4b9;border-radius:12px;background:#fffdf8}
+.lesson-card h3{margin-bottom:9px}
+.lesson-card p{color:#667085;font-size:14px;margin-bottom:12px;line-height:1.5}
+.lesson-content{display:none;margin-top:20px;background:#fffdf8;border:1px solid #e0d4b9;border-radius:12px;padding:22px}
+.lesson-content h3{margin:15px 0 8px;color:#10243d}
+.lesson-content p{line-height:1.7;margin-bottom:12px}
+.lesson-content ul{padding-left:22px;line-height:1.8}
+.formula{padding:14px;background:#f4f0e6;border-left:4px solid #bd9140;border-radius:6px;margin:12px 0;font-size:18px;font-weight:bold}
+.diagram{background:white;border:1px solid #ddd0b3;border-radius:10px;padding:15px;margin:15px 0;overflow:auto;text-align:center}
+.diagram svg{max-width:100%;height:auto}
+.back-btn{background:#10243d;margin-bottom:15px}
+
+/* RACING */
+#racing{display:none;margin-top:25px;background:#10243d;color:white;border:2px solid #c49a45;border-radius:15px;padding:20px;text-align:center}
+#racing h2{color:#e3c783;margin-bottom:10px}
+.race-stats{display:flex;justify-content:center;flex-wrap:wrap;gap:10px;margin:15px}
+.race-stats span{background:#263e5c;padding:10px 15px;border-radius:8px}
+.race-board{height:500px;max-height:68vh;width:100%;overflow:hidden;border:3px solid #c49a45;border-radius:12px;background:#26783b;position:relative}
+#raceCanvas{display:block;width:100%;height:100%}
+.race-controls{display:flex;justify-content:center;gap:30px;margin:15px}
+.race-controls button{width:100px;font-size:25px;touch-action:manipulation}
+.race-question{display:none;position:fixed;inset:0;z-index:100;background:#000c;justify-content:center;align-items:center;padding:15px}
+.race-question-box{background:white;color:#18283e;padding:25px;border-radius:15px;width:min(95%,450px);text-align:center;max-height:90vh;overflow:auto}
+.race-question-box h2{color:#10243d;margin-bottom:15px}
+.race-option{display:block;width:100%;margin-top:10px;background:#f4f0e6;color:#18283e;text-align:left;border:1px solid #d8c9a6}
+.race-option.correct{background:#d8f2df}
+.race-option.wrong{background:#f8dada}
+#raceFeedback{margin-top:15px;line-height:1.5}
+.race-timer{margin:15px 0;text-align:left}
+.race-timer-track{height:12px;background:#e5e5e5;border-radius:20px;overflow:hidden}
+#raceTimerBar{height:100%;width:100%;background:#27ae60;transition:width .2s linear}
+#raceTimerText{font-weight:bold;margin-bottom:7px;display:block}
+.race-question-box .small-note{color:#777;font-size:13px;margin-top:8px}
+
+@media(max-width:650px){
+ header h1{font-size:19px}
+ .logo{width:65px;height:70px}
+ .install-btn{margin-left:0;width:100%}
+ .question{font-size:19px}
+ .race-board{height:420px}
+ main{padding:12px}
+}
+</style>
+</head>
+
+<body>
+<header>
+<img class="logo" src="YOUR_ORIGINAL_LOGO_DATA_URI" alt="Sainik School Emblem">
+<div>
+<h1>SAINIK MATH ENHANCER</h1>
+<p>Learn • Practice • Challenge Yourself</p>
+</div>
+<button class="install-btn" id="installBtn">⬇ Install App</button>
+</header>
+
+<main>
+<section class="hero" id="home">
+<h2>Welcome to Sainik Math Enhancer</h2>
+<p>Improve your mathematical skills with exciting challenges.</p>
+
+<label for="classSelect"><b>Select Your Class:</b></label>
+<select id="classSelect">
+<option value="6">Class 6</option>
+<option value="7">Class 7</option>
+<option value="8">Class 8</option>
+<option value="9">Class 9</option>
+<option value="10">Class 10</option>
+</select>
+
+<div class="modes">
+<div class="mode">
+<h3>📘 Practice Mode</h3>
+<p>Practice mathematics questions and learn from explanations.</p>
+<button onclick="startGame('practice')">Start Practice</button>
+</div>
+<div class="mode">
+<h3>⭐ Important Lessons</h3>
+<p>Understand important topics with explanations, formulas and diagrams.</p>
+<button onclick="openLessons()">Study Lessons</button>
+</div>
+<div class="mode">
+<h3>🏆 Full Test</h3>
+<p>Take a timed test and check your performance.</p>
+<button onclick="startGame('test')">Start Test</button>
+</div>
+<div class="mode">
+<h3>🏎️ Math Racing Challenge</h3>
+<p>Avoid traffic, collect coins and answer maths questions!</p>
+<button onclick="startRace()">Start Racing</button>
+</div>
+</div>
+</section>
+
+<!-- QR CODE SECTION -->
+<section class="qr-section" id="qrSection">
+<h2>📱 Scan to Open Sainik Math Enhancer</h2>
+<p>Scan this QR code using your mobile camera to visit the website.</p>
+
+<div class="qr-card">
+<div id="qrcode">
+<span>Generating QR code...</span>
+</div>
+<b>SAINIK MATH ENHANCER</b>
+<div class="qr-url" id="qrUrl">Loading website address...</div>
+<div class="qr-buttons">
+<button onclick="shareWebsite()">📤 Share Website</button>
+<button onclick="downloadQR()">⬇ Download QR Code</button>
+</div>
+</div>
+
+<p class="qr-note" id="qrStatus">
+The QR code contains the current website address.
+</p>
+</section>
+
+<section class="quiz" id="quiz">
+<div class="quiz-top">
+<b id="questionCount">Question 1</b>
+<b id="timer">Time: 10:00</b>
+</div>
+<div class="progress"><div id="progressBar"></div></div>
+<div class="question" id="question"></div>
+<div class="options" id="options"></div>
+<div class="feedback" id="feedback"></div>
+<button class="next" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+</section>
+
+<section id="lessons">
+<div class="lesson-panel">
+<button class="back-btn" onclick="backToHome()">← Back to Home</button>
+<h2>📚 Important Mathematics Lessons</h2>
+<p>Select your class and study important mathematical concepts with explanations, formulas and diagrams.</p>
+<div id="lessonList" class="lesson-list"></div>
+<div id="lessonDetail" class="lesson-content"></div>
+</div>
+</section>
+
+<section id="racing">
+<h2>🏎 SAINIK TURBO RACING</h2>
+<p>Avoid traffic. Collect coins. Solve mathematics!</p>
+<div class="race-stats">
+<span>🏁 Score: <b id="raceScore">0</b></span>
+<span>🪙 Coins: <b id="raceCoins">0</b></span>
+<span>⚡ Speed: <b id="raceSpeed">0</b></span>
+</div>
+<div class="race-board">
+<canvas id="raceCanvas"></canvas>
+</div>
+<div class="race-controls">
+<button id="raceLeft">⬅</button>
+<button id="raceRight">➡</button>
+</div>
+<p>Use arrow keys or A / D to steer.</p>
+<br>
+<button onclick="exitRace()">Exit Racing</button>
+</section>
+
+<section class="quiz result" id="result">
+<h2 id="resultHeading">Test Completed!</h2>
+<p id="scoreText"></p>
+<p id="resultMessage"></p>
+<button onclick="backToHome()">Back to Home</button>
+</section>
+</main>
+
+<div class="race-question" id="raceQuestion">
+<div class="race-question-box">
+<h2>🧠 MATH CHECKPOINT</h2>
+<div class="race-timer">
+<span id="raceTimerText">Time remaining: 15 seconds</span>
+<div class="race-timer-track"><div id="raceTimerBar"></div></div>
+</div>
+<p id="raceQuestionText"></p>
+<div id="raceOptions"></div>
+<p id="raceFeedback"></p>
+<p class="small-note">Answer within 15 seconds to earn bonus points!</p>
+<button id="raceContinue" style="display:none;margin-top:15px" onclick="continueRace()">Continue Racing →</button>
+</div>
+</div>
+
+<footer>Developed by Nishchal and Gaurav | Sainik Math Enhancer</footer>
+
+<script>
+/* QR CODE FUNCTIONS */
+let generatedQR = null;
+
+function generateWebsiteQR(){
+const qrBox = document.getElementById("qrcode");
+const qrUrl = window.location.href;
+const status = document.getElementById("qrStatus");
+
+document.getElementById("qrUrl").textContent = qrUrl;
+qrBox.innerHTML = "";
+
+if(typeof QRCode === "undefined"){
+qrBox.innerHTML = '<span class="qr-error">QR library could not load. Check your internet connection and refresh.</span>';
+status.textContent = "QR code could not be generated because the QR library did not load.";
+return;
+}
+
+try{
+generatedQR = new QRCode(qrBox,{
+text:qrUrl,
+width:200,
+height:200,
+colorDark:"#10243d",
+colorLight:"#ffffff",
+correctLevel:QRCode.CorrectLevel.H
+});
+
+if(location.protocol === "file:" ||
+location.hostname === "localhost" ||
+location.hostname === "127.0.0.1"){
+status.textContent = "You are viewing a local version. Publish your website online first so other people can scan a QR code that opens it on their phones.";
+}else{
+status.textContent = "Your QR code is ready. Scan it with a phone camera to open this website.";
+}
+}catch(error){
+qrBox.innerHTML = '<span class="qr-error">Could not generate QR code. Please refresh the page.</span>';
+console.error(error);
+}
+}
+
+function downloadQR(){
+const qrBox = document.getElementById("qrcode");
+const canvas = qrBox.querySelector("canvas");
+const img = qrBox.querySelector("img");
+
+let imageURL = "";
+
+if(canvas){
+imageURL = canvas.toDataURL("image/png");
+}else if(img){
+imageURL = img.src;
+}else{
+alert("QR code is not ready yet.");
+return;
+}
+
+const link = document.createElement("a");
+link.href = imageURL;
+link.download = "Sainik-Math-Enhancer-QR.png";
+document.body.appendChild(link);
+link.click();
+link.remove();
+}
+
+async function shareWebsite(){
+const shareData = {
+title:"Sainik Math Enhancer",
+text:"Learn mathematics with Sainik Math Enhancer!",
+url:window.location.href
+};
+
+try{
+if(navigator.share){
+await navigator.share(shareData);
+}else if(navigator.clipboard && window.isSecureContext){
+await navigator.clipboard.writeText(window.location.href);
+alert("Website link copied! You can now share it.");
+}else{
+prompt("Copy and share this website link:",window.location.href);
+}
+}catch(error){
+if(error.name !== "AbortError"){
+alert("Sharing was not available. You can copy this link: "+window.location.href);
+}
+}
+}
+
+/* QUESTION BANK */
+const questions = {
+6:[
+{q:"What is the LCM of 12 and 18?",o:["24","36","48","72"],a:1,e:"The LCM of 12 and 18 is 36."},
+{q:"Find the perimeter of a square with side 8 cm.",o:["16 cm","24 cm","32 cm","64 cm"],a:2,e:"Perimeter = 4 × side = 32 cm."},
+{q:"What is 3/4 of 80?",o:["40","50","60","70"],a:2,e:"80 × 3/4 = 60."},
+{q:"An angle of 90° is called:",o:["Acute","Obtuse","Right","Straight"],a:2,e:"A right angle measures exactly 90°."},
+{q:"Find the area of a rectangle of length 12 cm and breadth 5 cm.",o:["17 cm²","34 cm²","60 cm²","120 cm²"],a:2,e:"Area = length × breadth = 60 cm²."},
+{q:"What is the value of 15²?",o:["125","200","225","250"],a:2,e:"15 × 15 = 225."},
+{q:"Convert 0.75 into a fraction.",o:["1/2","2/3","3/4","4/5"],a:2,e:"0.75 = 75/100 = 3/4."},
+{q:"What is the smallest prime number?",o:["0","1","2","3"],a:2,e:"2 is the smallest prime number."}
+],
+7:[
+{q:"Solve: 3x + 5 = 20.",o:["3","5","7","10"],a:1,e:"3x = 15, so x = 5."},
+{q:"What is the sum of angles in a triangle?",o:["90°","180°","270°","360°"],a:1,e:"The interior angles of a triangle add up to 180°."},
+{q:"Find 25% of 240.",o:["40","50","60","80"],a:2,e:"240 × 25/100 = 60."},
+{q:"What is the square root of 144?",o:["10","11","12","14"],a:2,e:"12 × 12 = 144."},
+{q:"Simplify: 2³ × 2².",o:["16","24","32","64"],a:2,e:"Add the exponents: 2⁵ = 32."},
+{q:"A triangle has angles 60° and 70°. Find the third angle.",o:["40°","50°","60°","70°"],a:1,e:"180° − 60° − 70° = 50°."},
+{q:"Find the perimeter of a rectangle 9 cm by 4 cm.",o:["13 cm","26 cm","36 cm","72 cm"],a:1,e:"2(9 + 4) = 26 cm."},
+{q:"Express 0.2 as a percentage.",o:["2%","10%","20%","25%"],a:2,e:"0.2 × 100 = 20%."}
+],
+8:[
+{q:"Factorise: x² − 25.",o:["(x−5)(x+5)","(x−5)²","(x+5)²","x(x−25)"],a:0,e:"Difference of squares: a² − b² = (a−b)(a+b)."},
+{q:"Find the value of 2x + 3 when x = 4.",o:["8","9","11","12"],a:2,e:"2(4) + 3 = 11."},
+{q:"What is the volume of a cube with side 4 cm?",o:["16 cm³","32 cm³","48 cm³","64 cm³"],a:3,e:"Volume = side³ = 4³ = 64 cm³."},
+{q:"The exterior angle of a triangle equals:",o:["Sum of two opposite interior angles","90° always","180° always","Half of the interior angle"],a:0,e:"An exterior angle equals the sum of the two opposite interior angles."},
+{q:"Find the simple interest on Rs. 1000 at 5% for 2 years.",o:["Rs. 50","Rs. 100","Rs. 150","Rs. 200"],a:1,e:"SI = PRT/100 = Rs. 100."},
+{q:"What is the median of 3, 7, 9, 11, 15?",o:["7","9","11","15"],a:1,e:"The middle value is 9."},
+{q:"Solve: 5x = 45.",o:["5","8","9","10"],a:2,e:"x = 45/5 = 9."},
+{q:"What is the probability of getting a head when tossing a fair coin?",o:["0","1/4","1/2","1"],a:2,e:"One favourable outcome out of two equally likely outcomes."}
+],
+9:[
+{q:"Solve: x² − 9 = 0.",o:["x = 3 only","x = −3 only","x = ±3","x = 9"],a:2,e:"x² = 9, so x = ±3."},
+{q:"Find the distance between (0,0) and (3,4).",o:["3","4","5","7"],a:2,e:"Distance = √(3² + 4²) = 5."},
+{q:"The value of sin 30° is:",o:["0","1/2","√3/2","1"],a:1,e:"sin 30° = 1/2."},
+{q:"Find the area of a circle with radius 7 cm. Use π = 22/7.",o:["44 cm²","77 cm²","154 cm²","308 cm²"],a:2,e:"Area = πr² = 154 cm²."},
+{q:"If the roots of x² − 5x + 6 = 0 are:",o:["1, 6","2, 3","−2, −3","1, 5"],a:1,e:"(x−2)(x−3) = 0, so roots are 2 and 3."},
+{q:"Find the slope between (1,2) and (3,6).",o:["1","2","3","4"],a:1,e:"Slope = (6−2)/(3−1) = 2."},
+{q:"What is the sum of the first 10 natural numbers?",o:["45","50","55","60"],a:2,e:"10 × 11 / 2 = 55."},
+{q:"If tan θ = 1, then θ is:",o:["30°","45°","60°","90°"],a:1,e:"tan 45° = 1."}
+],
+10:[
+{q:"Solve: 2x² − 8 = 0.",o:["x = ±2","x = ±4","x = 2 only","x = 4 only"],a:0,e:"2x² = 8, x² = 4, so x = ±2."},
+{q:"Find the discriminant of x² − 4x + 4 = 0.",o:["−4","0","4","16"],a:1,e:"D = b² − 4ac = 16 − 16 = 0."},
+{q:"The value of cos 60° is:",o:["0","1/2","√3/2","1"],a:1,e:"cos 60° = 1/2."},
+{q:"Find the curved surface area of a cylinder with radius 7 cm and height 10 cm. Use π = 22/7.",o:["220 cm²","330 cm²","440 cm²","550 cm²"],a:2,e:"CSA = 2πrh = 440 cm²."},
+{q:"Find the 10th term of the AP: 3, 7, 11, 15, ...",o:["35","37","39","41"],a:2,e:"a₁₀ = 3 + 9(4) = 39."},
+{q:"If sin θ = 3/5 for an acute angle, find cos θ.",o:["2/5","3/4","4/5","5/4"],a:2,e:"Using the 3-4-5 triangle, cos θ = 4/5."},
+{q:"The roots of x² − 7x + 12 = 0 are:",o:["2 and 6","3 and 4","1 and 12","−3 and −4"],a:1,e:"(x−3)(x−4) = 0, so roots are 3 and 4."},
+{q:"Find the distance between (2,3) and (6,6).",o:["4","5","6","7"],a:1,e:"Distance = √((6−2)² + (6−3)²) = 5."}
+]
+};
+
+/* LESSON LIBRARY */
+const lessonData = {
+6:[
+{title:"Perimeter and Area",desc:"Learn how to measure the boundary and surface of shapes.",body:"Perimeter is the total distance around a closed shape. Area measures the surface covered by a two-dimensional shape.",formula:"Rectangle: Area = l × b | Perimeter = 2(l + b)<br>Square: Area = a² | Perimeter = 4a",diagram:"rectangle"},
+{title:"Fractions",desc:"Understand numerator, denominator and equivalent fractions.",body:"A fraction represents a part of a whole. The numerator tells how many parts are selected, while the denominator tells the total equal parts.",formula:"Fraction = Numerator / Denominator",diagram:"fraction"},
+{title:"Angles",desc:"Understand acute, right, obtuse and straight angles.",body:"An angle is formed when two rays meet at a common endpoint called the vertex. Angles are measured in degrees.",formula:"Acute: less than 90°<br>Right: 90°<br>Obtuse: between 90° and 180°<br>Straight: 180°",diagram:"angles"}
+],
+7:[
+{title:"Simple Equations",desc:"Learn to solve equations with one variable.",body:"An equation is a mathematical statement in which two expressions are equal. Whatever operation you perform on one side, perform the same operation on the other side.",formula:"Example: 3x + 5 = 20<br>3x = 20 − 5<br>x = 15 ÷ 3 = 5",diagram:"equation"},
+{title:"Triangle Properties",desc:"Study the interior and exterior angles of triangles.",body:"A triangle is a polygon with three sides. The sum of its interior angles is always 180 degrees.",formula:"A + B + C = 180°",diagram:"triangle"},
+{title:"Percentage",desc:"Convert fractions and decimals into percentages.",body:"Percentage means per hundred. It is useful for discounts, marks, profit and loss.",formula:"Percentage = (Part / Whole) × 100",diagram:"percentage"}
+],
+8:[
+{title:"Algebraic Identities",desc:"Understand important algebraic formulas.",body:"Algebraic identities are formulas that remain true for all permissible values of their variables. They help simplify expressions and factorise polynomials.",formula:"(a + b)² = a² + 2ab + b²<br>(a − b)² = a² − 2ab + b²<br>a² − b² = (a − b)(a + b)",diagram:"algebra"},
+{title:"Volume of Solids",desc:"Learn the volume of cubes and cuboids.",body:"Volume measures the three-dimensional space occupied by a solid object. It is measured in cubic units.",formula:"Cube: V = a³<br>Cuboid: V = l × b × h",diagram:"cube"},
+{title:"Probability",desc:"Understand the chance of an event happening.",body:"Probability measures how likely an event is. It ranges from zero for an impossible event to one for a certain event.",formula:"P(E) = Favourable outcomes / Total equally likely outcomes",diagram:"probability"}
+],
+9:[
+{title:"Quadratic Equations",desc:"Understand equations of degree two.",body:"A quadratic equation has the highest power of its variable equal to two. Its solutions are called roots.",formula:"ax² + bx + c = 0<br>x = [-b ± √(b² − 4ac)] / 2a",diagram:"quadratic"},
+{title:"Coordinate Geometry",desc:"Learn how to calculate distance between two points.",body:"A coordinate plane has a horizontal x-axis and vertical y-axis. Each point is represented by an ordered pair (x, y).",formula:"Distance = √[(x₂ − x₁)² + (y₂ − y₁)²]",diagram:"coordinates"},
+{title:"Trigonometry",desc:"Understand sine, cosine and tangent.",body:"Trigonometry studies the relationship between angles and sides of right-angled triangles.",formula:"sin θ = Opposite / Hypotenuse<br>cos θ = Adjacent / Hypotenuse<br>tan θ = Opposite / Adjacent",diagram:"trigonometry"}
+],
+10:[
+{title:"Arithmetic Progression",desc:"Learn the pattern of sequences with a common difference.",body:"An arithmetic progression is a sequence in which the difference between consecutive terms remains constant.",formula:"aₙ = a + (n − 1)d<br>Sₙ = n/2 [2a + (n − 1)d]",diagram:"ap"},
+{title:"Surface Area of a Cylinder",desc:"Understand the curved surface and total surface area.",body:"A cylinder has two circular bases and one curved surface. Its radius and height determine its surface area and volume.",formula:"CSA = 2πrh<br>TSA = 2πr(r + h)<br>Volume = πr²h",diagram:"cylinder"},
+{title:"Discriminant",desc:"Understand the nature of roots of a quadratic equation.",body:"The discriminant tells us whether a quadratic equation has two distinct real roots, equal real roots, or no real roots.",formula:"D = b² − 4ac<br>D > 0: Two distinct real roots<br>D = 0: Equal real roots<br>D < 0: No real roots",diagram:"discriminant"}
+]
+};
+
+function diagramSVG(type){
+const diagrams={
+rectangle:`<svg viewBox="0 0 330 150"><rect x="75" y="25" width="180" height="90" fill="#e8f0fa" stroke="#24558b" stroke-width="3"/><text x="165" y="75" text-anchor="middle" font-size="16" fill="#10243d">Area = l × b</text><text x="165" y="135" text-anchor="middle" font-size="13">Length</text><text x="265" y="75" font-size="13">Breadth</text></svg>`,
+fraction:`<svg viewBox="0 0 330 130"><rect x="55" y="25" width="220" height="70" fill="#f4f0e6" stroke="#10243d" stroke-width="2"/><rect x="55" y="25" width="110" height="70" fill="#bd9140"/><path d="M165 25V95 M220 25V95" stroke="#10243d" stroke-width="2"/><text x="165" y="118" text-anchor="middle" font-size="14">2 out of 4 equal parts = 2/4</text></svg>`,
+angles:`<svg viewBox="0 0 330 160"><path d="M65 125H150 M65 125V40" stroke="#24558b" stroke-width="4"/><path d="M65 125L150 40" stroke="#bd9140" stroke-width="4"/><path d="M65 90A35 35 0 0 1 100 125" fill="none" stroke="#d14b36" stroke-width="3"/><text x="175" y="70" font-size="16">Angle is measured</text><text x="175" y="94" font-size="16">in degrees (°)</text></svg>`,
+equation:`<svg viewBox="0 0 330 130"><rect x="20" y="25" width="290" height="75" rx="10" fill="#f4f0e6" stroke="#bd9140" stroke-width="2"/><text x="165" y="70" text-anchor="middle" font-size="24" fill="#10243d">3x + 5 = 20</text></svg>`,
+triangle:`<svg viewBox="0 0 330 160"><path d="M165 20L55 135H275Z" fill="#e8f0fa" stroke="#24558b" stroke-width="3"/><text x="165" y="13" text-anchor="middle">A</text><text x="42" y="148">B</text><text x="280" y="148">C</text><text x="165" y="105" text-anchor="middle" font-size="15">180° total</text></svg>`,
+percentage:`<svg viewBox="0 0 330 120"><rect x="35" y="30" width="260" height="35" rx="5" fill="#eee" stroke="#777"/><rect x="35" y="30" width="130" height="35" rx="5" fill="#bd9140"/><text x="165" y="95" text-anchor="middle" font-size="18">50% = 50 out of 100</text></svg>`,
+algebra:`<svg viewBox="0 0 330 120"><rect x="20" y="20" width="290" height="80" rx="10" fill="#f4f0e6"/><text x="165" y="53" text-anchor="middle" font-size="17">a² − b²</text><text x="165" y="82" text-anchor="middle" font-size="20" fill="#24558b">= (a − b)(a + b)</text></svg>`,
+cube:`<svg viewBox="0 0 330 160"><path d="M90 45L165 15L245 45L165 80Z" fill="#dbe8f5" stroke="#24558b" stroke-width="2"/><path d="M90 45V120L165 150V80 M245 45V120L165 150" fill="#c7d8e8" stroke="#24558b" stroke-width="2"/><text x="165" y="105" text-anchor="middle" font-size="15">a³</text></svg>`,
+probability:`<svg viewBox="0 0 330 150"><circle cx="165" cy="75" r="55" fill="#e8f0fa" stroke="#24558b" stroke-width="3"/><path d="M165 20A55 55 0 0 1 165 130Z" fill="#bd9140"/><text x="165" y="145" text-anchor="middle" font-size="13">Two equally likely outcomes</text></svg>`,
+quadratic:`<svg viewBox="0 0 330 150"><path d="M35 15V130H300" stroke="#10243d" stroke-width="2" fill="none"/><path d="M55 25Q165 220 280 25" stroke="#bd9140" stroke-width="4" fill="none"/><text x="165" y="140" text-anchor="middle" font-size="12">Parabola</text></svg>`,
+coordinates:`<svg viewBox="0 0 330 170"><path d="M35 135H300 M65 155V15" stroke="#10243d" stroke-width="2"/><path d="M65 135L195 45" stroke="#bd9140" stroke-width="3"/><circle cx="195" cy="45" r="5" fill="#24558b"/><text x="205" y="38" font-size="15">(x, y)</text><text x="300" y="150">X</text><text x="45" y="18">Y</text></svg>`,
+trigonometry:`<svg viewBox="0 0 330 150"><path d="M60 120H250V30Z" fill="#e8f0fa" stroke="#24558b" stroke-width="3"/><rect x="235" y="105" width="15" height="15" fill="none" stroke="#24558b"/><text x="140" y="139">Adjacent</text><text x="257" y="78">Opposite</text><text x="115" y="64">Hypotenuse</text></svg>`,
+ap:`<svg viewBox="0 0 330 120"><g fill="#e8f0fa" stroke="#24558b" stroke-width="2"><rect x="15" y="30" width="55" height="45" rx="6"/><rect x="95" y="30" width="55" height="45" rx="6"/><rect x="175" y="30" width="55" height="45" rx="6"/><rect x="255" y="30" width="55" height="45" rx="6"/></g><g font-size="18" text-anchor="middle" fill="#10243d"><text x="42" y="59">3</text><text x="122" y="59">7</text><text x="202" y="59">11</text><text x="282" y="59">15</text></g><text x="165" y="100" text-anchor="middle" font-size="13">Common difference = 4</text></svg>`,
+cylinder:`<svg viewBox="0 0 330 160"><ellipse cx="165" cy="30" rx="65" ry="18" fill="#e8f0fa" stroke="#24558b" stroke-width="2"/><path d="M100 30V120 M230 30V120" stroke="#24558b" stroke-width="2"/><path d="M100 120A65 18 0 0 0 230 120" fill="none" stroke="#24558b" stroke-width="2"/><path d="M100 120A65 18 0 0 1 230 120" fill="none" stroke="#24558b" stroke-width="2" stroke-dasharray="5 4"/><text x="245" y="80" font-size="14">h</text><text x="165" y="25" text-anchor="middle" font-size="12">r</text></svg>`,
+discriminant:`<svg viewBox="0 0 330 120"><text x="165" y="38" text-anchor="middle" font-size="21" fill="#10243d">D = b² − 4ac</text><text x="165" y="72" text-anchor="middle" font-size="15" fill="#24558b">D positive: two roots</text><text x="165" y="97" text-anchor="middle" font-size="15" fill="#24558b">D zero: equal roots</text></svg>`
+};
+return diagrams[type]||"";
+}
+
+function openLessons(){
+stopRace();
+clearInterval(timerInterval);
+document.getElementById("home").style.display="none";
+document.getElementById("qrSection").style.display="none";
+document.getElementById("quiz").style.display="none";
+document.getElementById("racing").style.display="none";
+document.getElementById("result").style.display="none";
+document.getElementById("lessons").style.display="block";
+renderLessons();
+}
+
+function renderLessons(){
+const cls=document.getElementById("classSelect").value;
+const list=document.getElementById("lessonList");
+const detail=document.getElementById("lessonDetail");
+detail.style.display="none";
+list.style.display="grid";
+list.innerHTML="";
+lessonData[cls].forEach((lesson,i)=>{
+const card=document.createElement("div");
+card.className="lesson-card";
+card.innerHTML=`<h3>📖 ${lesson.title}</h3><p>${lesson.desc}</p><button onclick="showLesson(${i})">Study Topic</button>`;
+list.appendChild(card);
+});
+}
+
+function showLesson(i){
+const cls=document.getElementById("classSelect").value;
+const lesson=lessonData[cls][i];
+const detail=document.getElementById("lessonDetail");
+document.getElementById("lessonList").style.display="none";
+detail.style.display="block";
+detail.innerHTML=`
+<button class="back-btn" onclick="renderLessons()">← All Topics</button>
+<h2>${lesson.title}</h2>
+<p>${lesson.body}</p>
+<h3>Important Formula</h3>
+<div class="formula">${lesson.formula}</div>
+<h3>Diagram / Visual Explanation</h3>
+<div class="diagram">${diagramSVG(lesson.diagram)}</div>
+<p><b>Study tip:</b> Read the explanation, understand the formula and practise applying it in your notebook.</p>`;
+}
+
+function backToHome(){
+stopRace();
+clearInterval(timerInterval);
+document.getElementById("home").style.display="block";
+document.getElementById("qrSection").style.display="block";
+document.getElementById("quiz").style.display="none";
+document.getElementById("lessons").style.display="none";
+document.getElementById("racing").style.display="none";
+document.getElementById("result").style.display="none";
+document.getElementById("raceQuestion").style.display="none";
+}
+
+/* QUIZ SYSTEM */
+let round=[],index=0,score=0,answered=false;
+let timerInterval=null,seconds=600;
+
+function shuffle(arr){
+let a=[...arr];
+for(let i=a.length-1;i>0;i--){
+let j=Math.floor(Math.random()*(i+1));
+[a[i],a[j]]=[a[j],a[i]];
+}
+return a;
+}
+
+function startGame(mode){
+stopRace();
+clearInterval(timerInterval);
+const cls=document.getElementById("classSelect").value;
+round=shuffle(questions[cls]).slice(0,mode==="important"?6:8);
+index=0;score=0;answered=false;
+document.getElementById("home").style.display="none";
+document.getElementById("qrSection").style.display="none";
+document.getElementById("racing").style.display="none";
+document.getElementById("lessons").style.display="none";
+document.getElementById("result").style.display="none";
+document.getElementById("quiz").style.display="block";
+seconds=600;
+document.getElementById("timer").style.display=mode==="test"?"block":"none";
+if(mode==="test"){
+timerInterval=setInterval(()=>{
+seconds--;
+document.getElementById("timer").textContent="Time: "+Math.floor(seconds/60)+":"+String(seconds%60).padStart(2,"0");
+if(seconds<=0)finishGame();
+},1000);
+}
+showQuestion();
+}
+
+function showQuestion(){
+answered=false;
+const q=round[index];
+document.getElementById("questionCount").textContent="Question "+(index+1)+" / "+round.length;
+document.getElementById("progressBar").style.width=(index/round.length*100)+"%";
+document.getElementById("question").textContent=q.q;
+const options=document.getElementById("options");
+options.innerHTML="";
+document.getElementById("feedback").className="feedback";
+document.getElementById("nextBtn").style.display="none";
+q.o.forEach((option,i)=>{
+const btn=document.createElement("button");
+btn.className="option";
+btn.textContent=String.fromCharCode(65+i)+". "+option;
+btn.onclick=()=>checkAnswer(i,btn);
+options.appendChild(btn);
+});
+}
+
+function checkAnswer(choice,button){
+if(answered)return;
+answered=true;
+const q=round[index];
+const buttons=document.querySelectorAll(".option");
+buttons.forEach((b,i)=>{
+b.disabled=true;
+if(i===q.a)b.classList.add("correct");
+});
+if(choice===q.a){score++;button.classList.add("correct");}
+else button.classList.add("wrong");
+const feedback=document.getElementById("feedback");
+feedback.className="feedback show";
+feedback.textContent=(choice===q.a?"Correct! ✓ ":"Incorrect. ✗ ")+q.e;
+document.getElementById("nextBtn").style.display="inline-block";
+document.getElementById("nextBtn").textContent=index===round.length-1?"See Results":"Next Question →";
+}
+
+function nextQuestion(){
+if(!answered)return;
+index++;
+if(index>=round.length){finishGame();return;}
+showQuestion();
+}
+
+function finishGame(){
+clearInterval(timerInterval);
+stopRace();
+document.getElementById("quiz").style.display="none";
+document.getElementById("home").style.display="none";
+document.getElementById("qrSection").style.display="none";
+const result=document.getElementById("result");
+result.style.display="block";
+document.getElementById("resultHeading").textContent="Test Completed!";
+document.getElementById("scoreText").textContent="Your Score: "+score+" / "+round.length;
+const percentage=round.length?score/round.length*100:0;
+document.getElementById("resultMessage").textContent=
+percentage>=80?"Excellent work! You are a mathematics champion!":
+percentage>=50?"Good effort! Keep practising to improve.":
+"Keep learning. Review your mistakes and try again!";
+}
+
+/* RACING GAME ENGINE */
+const raceCanvas=document.getElementById("raceCanvas");
+const raceCtx=raceCanvas.getContext("2d");
+let raceActive=false,racePaused=false,raceRAF=0,lastTime=0;
+let lane=1,traffic=[],coins=[],raceScore=0,coinCount=0;
+let distance=0,speed=5,spawnTimer=0,coinTimer=0;
+let nextCheckpoint=500,roadOffset=0;
+let raceQuestionPool=[],activeRaceQuestion=null,raceAnswered=false;
+let raceQuestionInterval=null,raceSeconds=15;
+
+function resizeRace(){
+const rect=raceCanvas.getBoundingClientRect();
+const dpr=Math.min(window.devicePixelRatio||1,2);
+raceCanvas.width=Math.round(rect.width*dpr);
+raceCanvas.height=Math.round(rect.height*dpr);
+raceCtx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function raceHUD(){
+document.getElementById("raceScore").textContent=raceScore;
+document.getElementById("raceCoins").textContent=coinCount;
+document.getElementById("raceSpeed").textContent=Math.round(speed*10)+" km/h";
+}
+
+function startRace(){
+clearInterval(timerInterval);
+stopRace();
+document.getElementById("home").style.display="none";
+document.getElementById("qrSection").style.display="none";
+document.getElementById("quiz").style.display="none";
+document.getElementById("lessons").style.display="none";
+document.getElementById("result").style.display="none";
+document.getElementById("racing").style.display="block";
+resizeRace();
+lane=1;traffic=[];coins=[];
+raceScore=0;coinCount=0;distance=0;speed=5;
+spawnTimer=0;coinTimer=0;nextCheckpoint=500;
+roadOffset=0;racePaused=false;raceActive=true;lastTime=0;
+const cls=document.getElementById("classSelect").value;
+raceQuestionPool=shuffle(questions[cls]);
+document.getElementById("raceQuestion").style.display="none";
+raceHUD();
+raceRAF=requestAnimationFrame(raceLoop);
+}
+
+function stopRace(){
+raceActive=false;racePaused=false;
+cancelAnimationFrame(raceRAF);
+clearInterval(raceQuestionInterval);
+}
+
+function exitRace(){
+stopRace();
+document.getElementById("raceQuestion").style.display="none";
+document.getElementById("racing").style.display="none";
+document.getElementById("home").style.display="block";
+document.getElementById("qrSection").style.display="block";
+}
+
+function moveLane(direction){
+if(!raceActive||racePaused)return;
+lane=Math.max(0,Math.min(2,lane+direction));
+}
+document.getElementById("raceLeft").addEventListener("click",()=>moveLane(-1));
+document.getElementById("raceRight").addEventListener("click",()=>moveLane(1));
+
+document.addEventListener("keydown",e=>{
+if(!raceActive||racePaused)return;
+if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a"){e.preventDefault();moveLane(-1);}
+if(e.key==="ArrowRight"||e.key.toLowerCase()==="d"){e.preventDefault();moveLane(1);}
+});
+
+function roundedRect(c,x,y,w,h,r){
+c.beginPath();
+c.moveTo(x+r,y);
+c.lineTo(x+w-r,y);
+c.quadraticCurveTo(x+w,y,x+w,y+r);
+c.lineTo(x+w,y+h-r);
+c.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+c.lineTo(x+r,y+h);
+c.quadraticCurveTo(x,y+h,x,y+h-r);
+c.lineTo(x,y+r);
+c.quadraticCurveTo(x,y,x+r,y);
+c.closePath();
+}
+
+function drawTree(x,y,scale){
+const c=raceCtx;
+c.save();c.translate(x,y);c.scale(scale,scale);
+c.fillStyle="#62412b";c.fillRect(-5,10,10,28);
+c.fillStyle="#124d2a";
+c.beginPath();c.arc(0,0,19,0,Math.PI*2);c.fill();
+c.fillStyle="#277a3d";
+c.beginPath();c.arc(-8,-8,12,0,Math.PI*2);c.fill();
+c.fillStyle="#42954c";
+c.beginPath();c.arc(7,-9,10,0,Math.PI*2);c.fill();
+c.restore();
+}
+
+function drawCar(x,y,w,h,color){
+const c=raceCtx;
+c.save();
+c.fillStyle="#0006";
+c.beginPath();c.ellipse(x+w/2,y+h*.94,w*.62,h*.12,0,0,Math.PI*2);c.fill();
+c.fillStyle="#111";
+roundedRect(c,x-5,y+h*.17,8,h*.22,3);c.fill();
+roundedRect(c,x+w-3,y+h*.17,8,h*.22,3);c.fill();
+roundedRect(c,x-5,y+h*.65,8,h*.22,3);c.fill();
+roundedRect(c,x+w-3,y+h*.65,8,h*.22,3);c.fill();
+const grad=c.createLinearGradient(x,y,x+w,y);
+grad.addColorStop(0,"#555");
+grad.addColorStop(.25,color);
+grad.addColorStop(.75,color);
+grad.addColorStop(1,"#222");
+c.fillStyle=grad;
+roundedRect(c,x,y,w,h,10);c.fill();
+c.fillStyle=color;
+roundedRect(c,x+w*.12,y+h*.05,w*.76,h*.28,7);c.fill();
+c.fillStyle="#9be4ff";
+roundedRect(c,x+w*.19,y+h*.31,w*.62,h*.22,5);c.fill();
+c.fillStyle="#254a63";
+roundedRect(c,x+w*.2,y+h*.58,w*.6,h*.16,4);c.fill();
+c.fillStyle="#fff7b0";
+roundedRect(c,x+w*.1,y+4,w*.23,5,2);c.fill();
+roundedRect(c,x+w*.67,y+4,w*.23,5,2);c.fill();
+c.fillStyle="#ff2929";
+roundedRect(c,x+w*.1,y+h-8,w*.23,5,2);c.fill();
+roundedRect(c,x+w*.67,y+h-8,w*.23,5,2);c.fill();
+c.restore();
+}
+
+function drawCoin(x,y,r){
+const c=raceCtx;
+c.save();
+c.shadowColor="#ffcf22";c.shadowBlur=16;
+const g=c.createRadialGradient(x-r*.3,y-r*.3,1,x,y,r);
+g.addColorStop(0,"#fff8ae");
+g.addColorStop(.45,"#ffd700");
+g.addColorStop(1,"#d68c00");
+c.fillStyle=g;c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
+c.shadowBlur=0;c.strokeStyle="#fff3a5";c.lineWidth=2;c.stroke();
+c.fillStyle="#8d5c00";c.font="bold "+r+"px Georgia";
+c.textAlign="center";c.textBaseline="middle";c.fillText("S",x,y+1);
+c.restore();
+}
+
+function drawRoad(){
+const c=raceCtx,w=raceCanvas.clientWidth,h=raceCanvas.clientHeight;
+const roadW=w*.68,roadX=(w-roadW)/2;
+const grass=c.createLinearGradient(0,0,0,h);
+grass.addColorStop(0,"#195b2c");grass.addColorStop(1,"#398d43");
+c.fillStyle=grass;c.fillRect(0,0,w,h);
+for(let i=0;i<16;i++){
+let y=(i*65+roadOffset*2)%h;
+c.fillStyle=i%2?"#ffffff12":"#0000000c";
+c.fillRect(0,y,roadX,h*.025);
+c.fillRect(roadX+roadW,y,w-roadX-roadW,h*.025);
+}
+for(let i=0;i<8;i++){
+let y=(i*95+roadOffset*2)%h;
+let scale=.65+y/h*.45;
+drawTree(roadX-24,y,scale);
+drawTree(roadX+roadW+24,y,scale);
+}
+const road=c.createLinearGradient(roadX,0,roadX+roadW,0);
+road.addColorStop(0,"#30343a");road.addColorStop(.5,"#44494e");road.addColorStop(1,"#30343a");
+c.fillStyle=road;c.fillRect(roadX,0,roadW,h);
+c.fillStyle="#f8f2df";
+c.fillRect(roadX,0,5,h);
+c.fillRect(roadX+roadW-5,0,5,h);
+c.fillStyle="#d7b65e";
+c.fillRect(roadX+6,0,3,h);
+c.fillRect(roadX+roadW-9,0,3,h);
+c.strokeStyle="#ffffff";
+c.lineWidth=4;
+c.setLineDash([32,32]);
+c.lineDashOffset=-roadOffset;
+for(let i=1;i<=2;i++){
+let x=roadX+roadW*i/3;
+c.beginPath();c.moveTo(x,0);c.lineTo(x,h);c.stroke();
+}
+c.setLineDash([]);
+return {w,h,roadX,roadW};
+}
+
+function spawnTraffic(r){
+const l=Math.floor(Math.random()*3);
+const cw=r.roadW*.14;
+traffic.push({
+lane:l,
+x:r.roadX+r.roadW*(l+.5)/3-cw/2,
+y:-150,w:cw,h:cw*1.55,
+color:["#e53935","#f5c02e","#8e55c8","#eeeeee","#1688b8"][Math.floor(Math.random()*5)]
+});
+}
+
+function spawnCoin(r){
+const l=Math.floor(Math.random()*3);
+coins.push({x:r.roadX+r.roadW*(l+.5)/3,y:-20,r:11});
+}
+
+function raceLoop(time){
+if(!raceActive||racePaused)return;
+const dt=lastTime?Math.min((time-lastTime)/16.67,2):1;
+lastTime=time;
+const r=drawRoad();
+const carW=r.roadW*.14,carH=carW*1.55;
+const carY=r.h*.76;
+const carX=r.roadX+r.roadW*(lane+.5)/3-carW/2;
+roadOffset=(roadOffset+speed*dt)%70;
+spawnTimer+=dt;coinTimer+=dt;
+if(spawnTimer>Math.max(28,70-speed*2)){
+spawnTraffic(r);spawnTimer=0;
+}
+if(coinTimer>78){spawnCoin(r);coinTimer=0;}
+traffic.forEach(t=>{
+t.y+=speed*dt;
+drawCar(t.x,t.y,t.w,t.h,t.color);
+});
+for(const t of traffic){
+const hit=carX+carW*.8>t.x+t.w*.2&&
+carX+carW*.2<t.x+t.w*.8&&
+carY+carH*.85>t.y+t.h*.15&&
+carY+carH*.15<t.y+t.h*.85;
+if(hit){endRace();return;}
+}
+traffic=traffic.filter(t=>t.y<r.h+160);
+for(const coin of coins){
+coin.y+=speed*dt;
+drawCoin(coin.x,coin.y,coin.r);
+if(Math.hypot(coin.x-(carX+carW/2),coin.y-(carY+carH/2))<carW*.65+coin.r){
+coin.collected=true;coinCount++;raceScore+=50;
+}
+}
+coins=coins.filter(c=>!c.collected&&c.y<r.h+40);
+drawCar(carX,carY,carW,carH,"#00aeea");
+distance+=speed*dt;
+raceScore+=Math.floor(dt);
+speed=Math.min(13,5+distance/2500);
+raceHUD();
+if(distance>=nextCheckpoint){
+nextCheckpoint+=500;
+openRaceQuestion();
+return;
+}
+raceRAF=requestAnimationFrame(raceLoop);
+}
+
+function openRaceQuestion(){
+racePaused=true;
+raceAnswered=false;
+activeRaceQuestion=raceQuestionPool.pop();
+if(!activeRaceQuestion){
+const cls=document.getElementById("classSelect").value;
+raceQuestionPool=shuffle(questions[cls]);
+activeRaceQuestion=raceQuestionPool.pop();
+}
+document.getElementById("raceQuestionText").textContent=activeRaceQuestion.q;
+document.getElementById("raceFeedback").textContent="";
+document.getElementById("raceContinue").style.display="none";
+document.getElementById("raceQuestion").style.display="flex";
+document.getElementById("raceTimerBar").style.width="100%";
+const options=document.getElementById("raceOptions");
+options.innerHTML="";
+activeRaceQuestion.o.forEach((answer,i)=>{
+const btn=document.createElement("button");
+btn.className="race-option";
+btn.textContent=String.fromCharCode(65+i)+". "+answer;
+btn.addEventListener("click",()=>answerRaceQuestion(i,btn));
+options.appendChild(btn);
+});
+raceSeconds=15;
+updateRaceTimer();
+clearInterval(raceQuestionInterval);
+raceQuestionInterval=setInterval(()=>{
+raceSeconds--;
+updateRaceTimer();
+if(raceSeconds<=0){
+clearInterval(raceQuestionInterval);
+timeOutRaceQuestion();
+}
+},1000);
+}
+
+function updateRaceTimer(){
+document.getElementById("raceTimerText").textContent="Time remaining: "+raceSeconds+" seconds";
+document.getElementById("raceTimerBar").style.width=(raceSeconds/15*100)+"%";
+document.getElementById("raceTimerBar").style.background=raceSeconds<=5?"#e53935":raceSeconds<=9?"#e6a23c":"#27ae60";
+}
+
+function answerRaceQuestion(choice,button){
+if(raceAnswered)return;
+raceAnswered=true;
+clearInterval(raceQuestionInterval);
+const correct=activeRaceQuestion.a;
+const buttons=document.querySelectorAll(".race-option");
+buttons.forEach((b,i)=>{
+b.disabled=true;
+if(i===correct)b.classList.add("correct");
+});
+const feedback=document.getElementById("raceFeedback");
+if(choice===correct){
+raceScore+=100;
+feedback.textContent="🎉 Correct! You earned 100 bonus points. "+activeRaceQuestion.e;
+feedback.style.color="green";
+}else{
+button.classList.add("wrong");
+feedback.textContent="Incorrect. "+activeRaceQuestion.e;
+feedback.style.color="#b52c2c";
+}
+raceHUD();
+document.getElementById("raceContinue").style.display="inline-block";
+}
+
+function timeOutRaceQuestion(){
+if(raceAnswered)return;
+raceAnswered=true;
+document.querySelectorAll(".race-option").forEach((b,i)=>{
+b.disabled=true;
+if(i===activeRaceQuestion.a)b.classList.add("correct");
+});
+document.getElementById("raceFeedback").textContent=
+"⏰ Time's up! Correct answer: "+activeRaceQuestion.o[activeRaceQuestion.a]+". "+activeRaceQuestion.e;
+document.getElementById("raceFeedback").style.color="#b52c2c";
+document.getElementById("raceContinue").style.display="inline-block";
+}
+
+function continueRace(){
+if(!raceAnswered)return;
+clearInterval(raceQuestionInterval);
+document.getElementById("raceQuestion").style.display="none";
+racePaused=false;
+lastTime=0;
+raceRAF=requestAnimationFrame(raceLoop);
+}
+
+function endRace(){
+stopRace();
+document.getElementById("raceQuestion").style.display="none";
+document.getElementById("racing").style.display="none";
+document.getElementById("home").style.display="none";
+document.getElementById("qrSection").style.display="none";
+document.getElementById("result").style.display="block";
+document.getElementById("resultHeading").textContent="🏁 RACE OVER!";
+document.getElementById("scoreText").textContent="Racing Score: "+raceScore;
+document.getElementById("resultMessage").textContent=
+"Coins collected: "+coinCount+" | Distance: "+Math.floor(distance)+" metres";
+}
+
+window.addEventListener("resize",()=>{
+if(raceActive)resizeRace();
+});
+
+/* PWA INSTALLATION */
+(()=>{
+const installButton=document.getElementById("installBtn");
+let deferredInstallPrompt=null;
+if("serviceWorker" in navigator){
+window.addEventListener("load",()=>{
+navigator.serviceWorker.register("./service-worker.js")
+.catch(error=>console.error("Service worker error:",error));
+});
+}
+window.addEventListener("beforeinstallprompt",event=>{
+event.preventDefault();
+deferredInstallPrompt=event;
+});
+installButton.addEventListener("click",async()=>{
+if(deferredInstallPrompt){
+deferredInstallPrompt.prompt();
+await deferredInstallPrompt.userChoice;
+deferredInstallPrompt=null;
+}else if(/iphone|ipad|ipod/i.test(navigator.userAgent)){
+alert('Open in Safari, tap Share, then "Add to Home Screen".');
+}else if(window.matchMedia("(display-mode: standalone)").matches){
+alert("The app is already installed.");
+}else{
+alert('Open your browser menu and choose "Install app" or "Add to Home screen".');
+}
+});
+window.addEventListener("appinstalled",()=>{
+installButton.textContent="✓ App Installed";
+});
+})();
+
+/* GENERATE QR CODE WHEN PAGE LOADS */
+window.addEventListener("load",generateWebsiteQR);
+</script>
+</body>
+</html>
